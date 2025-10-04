@@ -1,0 +1,93 @@
+﻿@page "/dashboard"
+
+<PageTitle>Dashboard</PageTitle>
+
+<RadzenStack Gap="2rem" Style="max-width: 1200px; margin: 0 auto; padding: 2rem 0;">
+
+    <RadzenText TextStyle="TextStyle.H3">
+        Dashboard
+    </RadzenText>
+
+    <RadzenRow Gap="1rem">
+        <RadzenColumn Size="12" SizeMD="4">
+            <RadzenCard Style="height: 100%;">
+                <RadzenStack Gap="1rem">
+                    <RadzenIcon Icon="person" Style="font-size: 3rem; color: var(--rz-primary);" />
+                    <RadzenText TextStyle="TextStyle.H6">Total Users</RadzenText>
+                    <RadzenText TextStyle="TextStyle.H4">1,234</RadzenText>
+                    <RadzenText TextStyle="TextStyle.Body2" Style="color: var(--rz-success);">
+                        ↑ 12% from last month
+                    </RadzenText>
+                </RadzenStack>
+            </RadzenCard>
+        </RadzenColumn>
+
+        <RadzenColumn Size="12" SizeMD="4">
+            <RadzenCard Style="height: 100%;">
+                <RadzenStack Gap="1rem">
+                    <RadzenIcon Icon="fingerprint" Style="font-size: 3rem; color: var(--rz-success);" />
+                    <RadzenText TextStyle="TextStyle.H6">Biometric Logins</RadzenText>
+                    <RadzenText TextStyle="TextStyle.H4">5,678</RadzenText>
+                    <RadzenText TextStyle="TextStyle.Body2" Style="color: var(--rz-success);">
+                        ↑ 25% from last month
+                    </RadzenText>
+                </RadzenStack>
+            </RadzenCard>
+        </RadzenColumn>
+
+        <RadzenColumn Size="12" SizeMD="4">
+            <RadzenCard Style="height: 100%;">
+                <RadzenStack Gap="1rem">
+                    <RadzenIcon Icon="verified_user" Style="font-size: 3rem; color: var(--rz-info);" />
+                    <RadzenText TextStyle="TextStyle.H6">Success Rate</RadzenText>
+                    <RadzenText TextStyle="TextStyle.H4">98.7%</RadzenText>
+                    <RadzenText TextStyle="TextStyle.Body2" Style="color: var(--rz-success);">
+                        ↑ 2% from last month
+                    </RadzenText>
+                </RadzenStack>
+            </RadzenCard>
+        </RadzenColumn>
+    </RadzenRow>
+
+    <RadzenCard>
+        <RadzenStack Gap="1rem">
+            <RadzenText TextStyle="TextStyle.H5">Recent Activity</RadzenText>
+            <RadzenDataList Data="@activities" TItem="Activity">
+                <Template Context="activity">
+                    <RadzenStack Orientation="Orientation.Horizontal" Gap="1rem" AlignItems="AlignItems.Center">
+                        <RadzenIcon Icon="@activity.Icon" Style="color: var(--rz-primary);" />
+                        <div style="flex: 1;">
+                            <RadzenText TextStyle="TextStyle.Body1" Style="font-weight: 600;">
+                                @activity.Title
+                            </RadzenText>
+                            <RadzenText TextStyle="TextStyle.Body2" Style="color: var(--rz-text-secondary-color);">
+                                @activity.Description
+                            </RadzenText>
+                        </div>
+                        <RadzenText TextStyle="TextStyle.Caption">
+                            @activity.Time
+                        </RadzenText>
+                    </RadzenStack>
+                </Template>
+            </RadzenDataList>
+        </RadzenStack>
+    </RadzenCard>
+</RadzenStack>
+
+@code {
+    private List<Activity> activities = new()
+    {
+        new Activity { Icon = "check_circle", Title = "Successful Login", Description = "User authenticated via fingerprint", Time = "2 mins ago" },
+        new Activity { Icon = "person_add", Title = "New Registration", Description = "New biometric credential registered", Time = "15 mins ago" },
+        new Activity { Icon = "verified_user", Title = "Security Check", Description = "System integrity verified", Time = "1 hour ago" },
+        new Activity { Icon = "update", Title = "System Update", Description = "Biometric module updated to v2.1", Time = "3 hours ago" }
+    };
+
+    private class Activity
+    {
+        public string Icon { get; set; } = string.Empty;
+        public string Title { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public string Time { get; set; } = string.Empty;
+    }
+}

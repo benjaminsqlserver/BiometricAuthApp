@@ -1,0 +1,249 @@
+﻿@page "/biometric"
+@using BiometricAuthApp.Models
+@using BiometricAuthApp.Services
+@inject IJSRuntime JS
+
+<PageTitle>Biometric Authentication</PageTitle>
+
+<div style="max-width: 900px; margin: 0 auto; padding: 2rem 0;">
+    <RadzenStack Gap="1.5rem">
+
+        <!-- Header Card -->
+        <RadzenCard>
+            <RadzenStack Gap="0.5rem" AlignItems="AlignItems.Center" Style="text-align: center;">
+                <RadzenIcon Icon="shield" Style="font-size: 4rem; color: var(--rz-primary);" />
+                <RadzenText TextStyle="TextStyle.H3">
+                    Biometric Authentication
+                </RadzenText>
+                <RadzenText TextStyle="TextStyle.Body1" Style="color: var(--rz-text-secondary-color);">
+                    Secure login using fingerprint, Face ID, or Windows Hello
+                </RadzenText>
+            </RadzenStack>
+        </RadzenCard>
+
+        <!-- Main Authentication Card -->
+        <RadzenCard>
+            @if (!isAuthenticated)
+            {
+                <RadzenStack Gap="1.5rem">
+                    <RadzenFormField Text="Username (Optional)" Variant="Variant.Outlined">
+                        <RadzenTextBox @bind-Value="userName"
+                                       Placeholder="Enter your name"
+                                       Style="width: 100%;" />
+                    </RadzenFormField>
+
+                    <RadzenStack Orientation="Orientation.Horizontal"
+                                 Gap="1rem"
+                                 AlignItems="AlignItems.Stretch"
+                                 Style="width: 100%;">
+                        <RadzenButton Text="Register Biometric"
+                                      Icon="fingerprint"
+                                      ButtonStyle="ButtonStyle.Primary"
+                                      Click="HandleRegister"
+                                      Disabled="isLoading"
+                                      Size="ButtonSize.Large"
+                                      Style="flex: 1; min-height: 50px;" />
+
+                        <RadzenButton Text="Authenticate"
+                                      Icon="verified_user"
+                                      ButtonStyle="ButtonStyle.Success"
+                                      Click="HandleAuthenticate"
+                                      Disabled="isLoading"
+                                      Size="ButtonSize.Large"
+                                      Style="flex: 1; min-height: 50px;" />
+                    </RadzenStack>
+
+                    @if (isLoading)
+                    {
+                        <div style="text-align: center; padding: 1rem;">
+                            <RadzenProgressBarCircular ShowValue="true"
+                                                       Mode="ProgressBarMode.Indeterminate"
+                                                       Size="ProgressBarCircularSize.Medium">
+                                <Template>Processing...</Template>
+                            </RadzenProgressBarCircular>
+                        </div>
+                    }
+                </RadzenStack>
+            }
+            else
+            {
+                <RadzenStack Gap="1.5rem" AlignItems="AlignItems.Center" Style="text-align: center; padding: 2rem 0;">
+                    <RadzenIcon Icon="check_circle"
+                                Style="font-size: 5rem; color: var(--rz-success);" />
+                    <RadzenText TextStyle="TextStyle.H4">
+                        Welcome@(string.IsNullOrEmpty(userName) ? "" : $", {userName}")!
+                    </RadzenText>
+                    <RadzenText TextStyle="TextStyle.Body1" Style="color: var(--rz-text-secondary-color);">
+                        You have been successfully authenticated using biometrics.
+                    </RadzenText>
+
+                    <RadzenStack Orientation="Orientation.Horizontal" Gap="1rem">
+                        <RadzenButton Text="Go to Dashboard"
+                                      Icon="dashboard"
+                                      ButtonStyle="ButtonStyle.Primary"
+                                      Click="@(() => Navigation.NavigateTo("/dashboard"))" />
+                        <RadzenButton Text="Logout"
+                                      Icon="logout"
+                                      ButtonStyle="ButtonStyle.Secondary"
+                                      Click="HandleLogout" />
+                    </RadzenStack>
+                </RadzenStack>
+            }
+
+            <!-- Status Messages -->
+            @if (!string.IsNullOrEmpty(authStatus))
+            {
+                <RadzenAlert AlertStyle="@(authStatus.Contains("✓") ? AlertStyle.Success : AlertStyle.Danger)"
+                             Variant="Variant.Flat"
+                             Shade="Shade.Lighter"
+                             AllowClose="true"
+                             Close="@(() => authStatus = string.Empty)"
+                             Style="margin-top: 1.5rem;">
+                    @authStatus
+                </RadzenAlert>
+            }
+        </RadzenCard>
+
+        <!-- Info Card -->
+        <RadzenCard>
+            <RadzenStack Gap="1rem">
+                <RadzenStack Orientation="Orientation.Horizontal" Gap="0.5rem" AlignItems="AlignItems.Center">
+                    <RadzenIcon Icon="info" Style="color: var(--rz-info);" />
+                    <RadzenText TextStyle="TextStyle.H6" Style="font-weight: 600; margin: 0;">
+                        How It Works
+                    </RadzenText>
+                </RadzenStack>
+
+                <RadzenText TextStyle="TextStyle.Body2" Style="line-height: 1.6;">
+                    <strong>Registration:</strong> Creates and stores your biometric credentials securely on your device.<br />
+                    <strong>Authentication:</strong> Verifies your identity using your registered biometric data.<br />
+                    <strong>Security:</strong> Your biometric data never leaves your device and is encrypted by your OS.<br />
+                    <strong>Compatibility:</strong> Works with fingerprint readers, Face ID, Windows Hello, and FIDO2 keys.
+                </RadzenText>
+            </RadzenStack>
+        </RadzenCard>
+
+        <!-- Technical Details Card -->
+        <RadzenCard>
+            <RadzenStack Gap="1rem">
+                <RadzenStack Orientation="Orientation.Horizontal" Gap="0.5rem" AlignItems="AlignItems.Center">
+                    <RadzenIcon Icon="code" Style="color: var(--rz-primary);" />
+                    <RadzenText TextStyle="TextStyle.H6" Style="font-weight: 600; margin: 0;">
+                        Technical Details
+                    </RadzenText>
+                </RadzenStack>
+
+                <RadzenRow>
+                    <RadzenColumn Size="12" SizeMD="6">
+                        <RadzenText TextStyle="TextStyle.Subtitle2" Style="font-weight: 600;">
+                            Technology Stack:
+                        </RadzenText>
+                        <RadzenText TextStyle="TextStyle.Body2">
+                            • Blazor WebAssembly<br />
+                            • Radzen Blazor Components<br />
+                            • WebAuthn / FIDO2 API<br />
+                            • JavaScript Interop
+                        </RadzenText>
+                    </RadzenColumn>
+                    <RadzenColumn Size="12" SizeMD="6">
+                        <RadzenText TextStyle="TextStyle.Subtitle2" Style="font-weight: 600;">
+                            Requirements:
+                        </RadzenText>
+                        <RadzenText TextStyle="TextStyle.Body2">
+                            • HTTPS (production)<br />
+                            • Modern browser<br />
+                            • Biometric hardware<br />
+                            • Platform authenticator
+                        </RadzenText>
+                    </RadzenColumn>
+                </RadzenRow>
+            </RadzenStack>
+        </RadzenCard>
+
+    </RadzenStack>
+</div>
+
+@code {
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+
+    private string userName = string.Empty;
+    private bool isAuthenticated = false;
+    private string authStatus = string.Empty;
+    private bool isLoading = false;
+
+    private async Task HandleRegister()
+    {
+        isLoading = true;
+        authStatus = string.Empty;
+        StateHasChanged();
+
+        try
+        {
+            var result = await JS.InvokeAsync<BiometricResult>(
+                "biometricAuth.register",
+                string.IsNullOrEmpty(userName) ? "user@example.com" : userName
+            );
+
+            if (result.Success)
+            {
+                authStatus = "✓ Biometric credentials registered successfully!";
+                isAuthenticated = true;
+            }
+            else
+            {
+                authStatus = result.Message;
+            }
+        }
+        catch (Exception ex)
+        {
+            authStatus = $"Registration error: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task HandleAuthenticate()
+    {
+        isLoading = true;
+        authStatus = string.Empty;
+        StateHasChanged();
+
+        try
+        {
+            var result = await JS.InvokeAsync<BiometricResult>(
+                "biometricAuth.authenticate"
+            );
+
+            if (result.Success)
+            {
+                authStatus = "✓ Authentication successful!";
+                isAuthenticated = true;
+            }
+            else
+            {
+                authStatus = result.Message;
+                isAuthenticated = false;
+            }
+        }
+        catch (Exception ex)
+        {
+            authStatus = $"Authentication error: {ex.Message}";
+            isAuthenticated = false;
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private void HandleLogout()
+    {
+        isAuthenticated = false;
+        authStatus = "Logged out successfully";
+        StateHasChanged();
+    }
+}

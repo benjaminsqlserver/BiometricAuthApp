@@ -1,0 +1,22 @@
+﻿<Router AppAssembly="@typeof(App).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
+        <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+    </Found>
+    <NotFound>
+        <PageTitle>Not found</PageTitle>
+        <LayoutView Layout="@typeof(MainLayout)">
+            <RadzenCard Style="text-align: center; margin: 2rem auto; max-width: 600px;">
+                <RadzenIcon Icon="error" Style="font-size: 4rem; color: var(--rz-danger);" />
+                <RadzenText TextStyle="TextStyle.H4" Style="margin: 1rem 0;">
+                    Sorry, there's nothing at this address.
+                </RadzenText>
+                <RadzenButton Text="Go Home" Icon="home" Click="@(() => Navigation.NavigateTo("/"))" />
+            </RadzenCard>
+        </LayoutView>
+    </NotFound>
+</Router>
+
+@code {
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+}
